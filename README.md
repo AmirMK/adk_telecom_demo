@@ -33,7 +33,8 @@ adk_telecom_demo/
 │   ├── 1_create_templates.sh      # Creates separate Input & Output Model Armor templates
 │   ├── 2_setup_gateway.sh         # Creates Client-to-Agent Gateway, AuthzExtension, & AuthzPolicy
 │   ├── 3_associate_gateway.sh     # Grants service-agent IAM roles & binds Gateway to deployed agent
-│   └── 4_test_model_armor.sh      # Sends a prompt-injection test and verifies HTTP 403 block
+│   ├── 4_test_model_armor.sh      # Sends a prompt-injection test and verifies HTTP 403 block
+│   └── cleanup_model_armor.sh     # Unbinds Gateway from agent & deletes Gateway/Policies/Templates
 └── telcom_demo/                   # Core ADK Agent Package
     ├── __init__.py                # Exposes root_agent for ADK discovery
     ├── config.py                  # Project, BigQuery, GCS, Jira, and model settings
@@ -104,4 +105,4 @@ The deployed agent works out of the box after Step 4. If you also want to attach
 ```bash
 ./Model_Armor_set_up/deploy_model_armor.sh
 ```
-*(Or run `1_create_templates.sh`, `2_setup_gateway.sh`, `3_associate_gateway.sh`, and `4_test_model_armor.sh` individually).*
+*(Or run `1_create_templates.sh`, `2_setup_gateway.sh`, `3_associate_gateway.sh`, and `4_test_model_armor.sh` individually. To unbind the gateway and remove the Model Armor setup at any time without deleting your deployed agent, run `./Model_Armor_set_up/cleanup_model_armor.sh`).*
