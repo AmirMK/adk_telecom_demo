@@ -1,6 +1,6 @@
 {
-  "telemetry_assistant_agent": "vertex_ai/xai/grok-4.7",
-  "telemetry_nl2sql_agent": "vertex_ai/xai/grok-4.7",
+  "telemetry_assistant_agent": "gemini-3.8-flash",
+  "telemetry_nl2sql_agent": "gemini-3.8-flash",
   "telemetry_analysis_agent": "gemini-3.8-flash",
-  "jira_agent": "vertex_ai/xai/grok-4.7"
+  "jira_agent": "gemini-3.8-flash"
 }
