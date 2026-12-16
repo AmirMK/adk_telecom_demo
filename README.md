@@ -28,6 +28,12 @@ adk_telecom_demo/
 ├── data/
 │   ├── naas_circuit_daily_telemetry.csv  # Synthetic NaaS daily circuit telemetry dataset (27,010 rows)
 │   └── model_config.json          # Default fallback per-agent model config uploaded to GCS
+├── Model_Armor_set_up/            # Optional Step 5: Zero-code Agent Gateway + Model Armor setup
+│   ├── deploy_model_armor.sh      # Runs all 4 Model Armor setup & verification scripts sequentially
+│   ├── 1_create_templates.sh      # Creates separate Input & Output Model Armor templates
+│   ├── 2_setup_gateway.sh         # Creates Client-to-Agent Gateway, AuthzExtension, & AuthzPolicy
+│   ├── 3_associate_gateway.sh     # Grants service-agent IAM roles & binds Gateway to deployed agent
+│   └── 4_test_model_armor.sh      # Sends a prompt-injection test and verifies HTTP 403 block
 └── telcom_demo/                   # Core ADK Agent Package
     ├── __init__.py                # Exposes root_agent for ADK discovery
     ├── config.py                  # Project, BigQuery, GCS, Jira, and model settings
@@ -92,3 +98,10 @@ Creates a dedicated Vertex AI Reasoning Engine for the Memory Bank and saves its
 python deploy.py
 ```
 Deploys the multi-agent application to Vertex AI Agent Engine, links it to your Memory Bank, automatically grants the required IAM roles to the new Agent Identity, and saves the deployment metadata to `telcom_demo/deployment_metadata.json`.
+
+### 5. *(Optional)* Attach Agent Gateway & Model Armor (`Model_Armor_set_up/`)
+The deployed agent works out of the box after Step 4. If you also want to attach a **Google Cloud Agent Gateway** (`CLIENT_TO_AGENT`) with **Model Armor** input and output protection (without modifying any agent code), run:
+```bash
+./Model_Armor_set_up/deploy_model_armor.sh
+```
+*(Or run `1_create_templates.sh`, `2_setup_gateway.sh`, `3_associate_gateway.sh`, and `4_test_model_armor.sh` individually).*
