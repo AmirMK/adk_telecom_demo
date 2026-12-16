@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.DS_Store
+telcom_demo/deployment_metadata.json
+telcom_demo/memory_bank_metadata.json
