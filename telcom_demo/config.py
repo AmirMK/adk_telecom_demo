@@ -4,10 +4,49 @@ import json
 import os
 from pathlib import Path
 
+# ==============================================================================
+# Project, Bucket, BigQuery, Model, and Jira Configuration
+# (Automatically populated when running ./setup_env.sh)
+# ==============================================================================
 GCP_PROJECT_ID = os.getenv("GCP_PROJECT_ID", "xxx")
 GCP_LOCATION = os.getenv("GCP_LOCATION", "xxx")
 
-# Set Google GenAI and Vertex AI LiteLLM environment variables directly
+MODEL_NAME = os.getenv("MODEL_NAME", "xxx")
+
+BUCKET_NAME = os.getenv("BUCKET_NAME", "xxx")
+MODEL_CONFIG_GCS_BLOB = os.getenv("MODEL_CONFIG_GCS_BLOB", "xxx")
+STAGING_BUCKET = os.getenv("STAGING_BUCKET", "xxx")
+
+BQ_TELEMETRY_TABLE_ID = os.getenv("BQ_TELEMETRY_TABLE_ID", "xxx")
+BQ_TABLE_ID = os.getenv("BQ_TABLE_ID", "xxx")
+BQ_MCP_URL = os.getenv("BQ_MCP_URL", "xxx")
+
+JIRA_PROJECT_NAME = os.getenv("JIRA_PROJECT_NAME", "xxx")
+JIRA_EMAIL = os.getenv("JIRA_EMAIL", "xxx")
+JIRA_API_TOKEN = os.getenv("JIRA_API_TOKEN", "xxx")
+JIRA_MCP_URL = os.getenv("JIRA_MCP_URL", "xxx")
+
+
+def _load_default_memory_bank_id() -> str:
+    """Reads memory_bank_engine_id from memory_bank_metadata.json written by create_memory_bank.py."""
+    meta_path = Path(__file__).resolve().parent / "memory_bank_metadata.json"
+    if meta_path.exists():
+        try:
+            data = json.loads(meta_path.read_text())
+            if data.get("memory_bank_engine_id"):
+                return str(data["memory_bank_engine_id"])
+        except Exception:
+            pass
+    return "xxx"
+
+
+MEMORY_BANK_AGENT_ENGINE_ID = os.getenv(
+    "MEMORY_BANK_AGENT_ENGINE_ID", _load_default_memory_bank_id()
+)
+
+# ==============================================================================
+# Runtime Environment & Agent Identity mTLS Setup
+# ==============================================================================
 os.environ["GOOGLE_GENAI_USE_ENTERPRISE"] = "1"
 os.environ["GOOGLE_CLOUD_PROJECT"] = GCP_PROJECT_ID
 os.environ["GOOGLE_CLOUD_LOCATION"] = "global"
@@ -94,53 +133,10 @@ def _configure_runtime_mtls() -> None:
     except Exception:
         pass
 
+
 try:
     import certifi
 
     os.environ.setdefault("SSL_CERT_FILE", certifi.where())
 except ImportError:
     pass
-
-MODEL_NAME = os.getenv("MODEL_NAME", "xxx")
-
-BUCKET_NAME = os.getenv(
-    "BUCKET_NAME", "xxx"
-)
-MODEL_CONFIG_GCS_BLOB = os.getenv(
-    "MODEL_CONFIG_GCS_BLOB", "xxx"
-)
-STAGING_BUCKET = os.getenv("STAGING_BUCKET", "xxx")
-
-
-def _load_default_memory_bank_id() -> str:
-    """Reads memory_bank_engine_id from memory_bank_metadata.json written by create_memory_bank.py."""
-    meta_path = Path(__file__).resolve().parent / "memory_bank_metadata.json"
-    if meta_path.exists():
-        try:
-            data = json.loads(meta_path.read_text())
-            if data.get("memory_bank_engine_id"):
-                return str(data["memory_bank_engine_id"])
-        except Exception:
-            pass
-    return "xxx"
-
-
-MEMORY_BANK_AGENT_ENGINE_ID = os.getenv(
-    "MEMORY_BANK_AGENT_ENGINE_ID", _load_default_memory_bank_id()
-)
-
-BQ_TELEMETRY_TABLE_ID = os.getenv(
-    "BQ_TELEMETRY_TABLE_ID", "xxx"
-)
-BQ_TABLE_ID = os.getenv(
-    "BQ_TABLE_ID", "xxx"
-)
-BQ_MCP_URL = os.getenv("BQ_MCP_URL", "xxx")
-
-JIRA_PROJECT_NAME = os.getenv("JIRA_PROJECT_NAME", "xxx")
-JIRA_EMAIL = os.getenv("JIRA_EMAIL", "xxx")
-JIRA_API_TOKEN = os.getenv(
-    "JIRA_API_TOKEN",
-    "xxx",
-)
-JIRA_MCP_URL = os.getenv("JIRA_MCP_URL", "xxx")

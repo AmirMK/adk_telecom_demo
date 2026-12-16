@@ -14,6 +14,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DATA_CSV="${SCRIPT_DIR}/data/naas_circuit_daily_telemetry.csv"
+MODEL_CONFIG_JSON="${SCRIPT_DIR}/data/model_config.json"
 CONFIG_FILE="${SCRIPT_DIR}/telcom_demo/config.py"
 
 echo "=============================================================================="
@@ -89,6 +90,14 @@ for BKT in "${BUCKET_NAME}" "${STAGING_BUCKET}"; do
   fi
 done
 
+if [[ -f "${MODEL_CONFIG_JSON}" ]]; then
+  echo "Uploading ${MODEL_CONFIG_JSON} to gs://${BUCKET_NAME}/model_config_fallback/model_config.json..."
+  gcloud storage cp "${MODEL_CONFIG_JSON}" "gs://${BUCKET_NAME}/model_config_fallback/model_config.json" --project="${GCP_PROJECT_ID}"
+else
+  echo "Error: Fallback model config not found at ${MODEL_CONFIG_JSON}" >&2
+  exit 1
+fi
+
 echo ""
 echo "=== [Step 3/4] Creating BigQuery Dataset & Tables in '${GCP_PROJECT_ID}:${BQ_DATASET}' ==="
 if bq --project_id="${GCP_PROJECT_ID}" show --dataset "${GCP_PROJECT_ID}:${BQ_DATASET}" >/dev/null 2>&1; then
@@ -151,18 +160,6 @@ BQ_TELEMETRY_TABLE_ID="${GCP_PROJECT_ID}.${BQ_DATASET}.${TELEMETRY_TABLE}"
 BQ_TABLE_ID="${GCP_PROJECT_ID}.${BQ_DATASET}.${RESULTS_TABLE}"
 MODEL_CONFIG_GCS_BLOB="model_config_fallback/model_config.json"
 BQ_MCP_URL="https://bigquery.googleapis.com/mcp"
-
-# Upload initial fallback model_config.json to GCS artifact bucket
-echo "Uploading initial model_config_fallback/model_config.json to gs://${BUCKET_NAME}..."
-python3 - <<EOF | gcloud storage cp - "gs://${BUCKET_NAME}/model_config_fallback/model_config.json"
-import json
-print(json.dumps({
-    "telemetry_assistant_agent": "${MODEL_NAME}",
-    "telemetry_nl2sql_agent": "${MODEL_NAME}",
-    "telemetry_analysis_agent": "${MODEL_NAME}",
-    "jira_agent": "${MODEL_NAME}"
-}, indent=2))
-EOF
 
 echo "Updating ${CONFIG_FILE}..."
 CONFIG_FILE="${CONFIG_FILE}" \

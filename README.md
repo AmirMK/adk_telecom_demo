@@ -26,7 +26,8 @@ adk_telecom_demo/
 ├── create_memory_bank.py          # Step 3: Provisions the standalone Vertex AI Memory Bank Engine
 ├── deploy.py                      # Step 4: Deploys the ADK agent to Agent Engine & binds IAM roles
 ├── data/
-│   └── naas_circuit_daily_telemetry.csv  # Synthetic NaaS daily circuit telemetry dataset (27,010 rows)
+│   ├── naas_circuit_daily_telemetry.csv  # Synthetic NaaS daily circuit telemetry dataset (27,010 rows)
+│   └── model_config.json          # Default fallback per-agent model config uploaded to GCS
 └── telcom_demo/                   # Core ADK Agent Package
     ├── __init__.py                # Exposes root_agent for ADK discovery
     ├── config.py                  # Project, BigQuery, GCS, Jira, and model settings
@@ -69,7 +70,7 @@ Run the following four steps from the root of this repository:
 ```
 This interactive script:
 - Enables required GCP APIs and the BigQuery MCP service.
-- Creates the Cloud Storage artifact and staging buckets.
+- Creates the Cloud Storage artifact and staging buckets, and uploads `data/model_config.json` to `gs://<artifact_bucket>/model_config_fallback/model_config.json`.
 - Creates the BigQuery dataset, loads `data/naas_circuit_daily_telemetry.csv` into the telemetry table, and creates the analysis output table.
 - Prompts for your Jira and model settings and automatically updates `telcom_demo/config.py`.
 
