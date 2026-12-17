@@ -131,6 +131,7 @@ gcloud run deploy "$SERVICE_NAME" \
   --region "$REGION" \
   --service-account "$SA_EMAIL" \
   --allow-unauthenticated \
+  --no-invoker-iam-check \
   --timeout=300 \
   --max-instances=1
 
