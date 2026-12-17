@@ -35,6 +35,11 @@ adk_telecom_demo/
 │   ├── 3_associate_gateway.sh     # Grants service-agent IAM roles & binds Gateway to deployed agent
 │   ├── 4_test_model_armor.sh      # Sends a prompt-injection test and verifies HTTP 403 block
 │   └── cleanup_model_armor.sh     # Unbinds Gateway from agent & deletes Gateway/Policies/Templates
+├── custom_ui/                     # Optional Step 6: Custom Web UI & Admin Console (Cloud Run ready)
+│   ├── deploy_cloud_run.sh        # Creates a Service Account, grants IAM roles, & deploys UI to Cloud Run
+│   ├── server.py                  # Backend proxy & Admin controller for Reasoning Engine & Memory Bank
+│   ├── Dockerfile                 # Container definition for Cloud Run deployment
+│   └── static/                    # Frontend application (index.html, app.js, styles.css)
 └── telcom_demo/                   # Core ADK Agent Package
     ├── __init__.py                # Exposes root_agent for ADK discovery
     ├── config.py                  # Project, BigQuery, GCS, Jira, and model settings
@@ -106,3 +111,11 @@ The deployed agent works out of the box after Step 4. If you also want to attach
 ./Model_Armor_set_up/deploy_model_armor.sh
 ```
 *(Or run `1_create_templates.sh`, `2_setup_gateway.sh`, `3_associate_gateway.sh`, and `4_test_model_armor.sh` individually. To unbind the gateway and remove the Model Armor setup at any time without deleting your deployed agent, run `./Model_Armor_set_up/cleanup_model_armor.sh`).*
+
+### 6. *(Optional)* Deploy the Custom Web UI to Cloud Run (`custom_ui/`)
+To interact with your deployed agent through a dedicated web application (with live agent step tracing, inline chart rendering, and an Admin Console for per-agent model switching and memory inspection), you can deploy `custom_ui/` directly to **Google Cloud Run**:
+```bash
+cd custom_ui
+./deploy_cloud_run.sh
+```
+This script automatically creates a dedicated Cloud Run Service Account, binds the required IAM permissions, and deploys the UI container to Cloud Run. Once deployed, open the Cloud Run URL and enter your deployed **Agent Engine Resource Name / ID** (from Step 4) to connect and start chatting.
